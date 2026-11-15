@@ -25,6 +25,7 @@ import { BaseErrorBoundary } from '@/components/base'
 import { LayoutItem } from '@/components/layout/layout-item'
 import { LayoutTraffic } from '@/components/layout/layout-traffic'
 import { WindowControls } from '@/components/layout/window-controller'
+import { ProcessUsageTracker } from '@/components/shared/process-usage-tracker'
 import { useI18n } from '@/hooks/use-i18n'
 import { useVerge } from '@/hooks/use-verge'
 import { useWindowDecorations } from '@/hooks/use-window'
@@ -261,6 +262,8 @@ const Layout = () => {
       >
         {/* Custom titlebar - rendered only when decorated is false, memoized for performance */}
         {customTitlebar}
+
+        <ProcessUsageTracker />
 
         <div className="layout-content">
           <div className="layout-content__left">

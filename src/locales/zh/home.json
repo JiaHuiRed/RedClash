@@ -114,6 +114,15 @@
       },
       "patterns": {
         "minutes": "{{time}} 分钟"
+      },
+      "processUsage": {
+        "title": "程序流量用量",
+        "attributed": "已归属",
+        "unknown": "未识别进程",
+        "unattributed": "未归属流量",
+        "unattributedHint": "统计从内核启动开始；短连接、内核自身以及统计前的流量无法归属。",
+        "empty": "暂无程序流量数据",
+        "emptyHint": "需要内核开启进程识别（find-process-mode: always）并重启内核后才能统计。"
       }
     },
     "clashMode": {

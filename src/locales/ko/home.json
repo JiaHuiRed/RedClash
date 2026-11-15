@@ -114,6 +114,15 @@
       },
       "patterns": {
         "minutes": "{{time}}분"
+      },
+      "processUsage": {
+        "title": "Bandwidth by App",
+        "attributed": "Attributed",
+        "unknown": "Unidentified process",
+        "unattributed": "Unattributed",
+        "unattributedHint": "Counted since the core started; short-lived connections, the core itself and traffic before tracking began cannot be attributed.",
+        "empty": "No per-app traffic yet",
+        "emptyHint": "Requires process lookup (find-process-mode: always) and a core restart before data is collected."
       }
     },
     "clashMode": {

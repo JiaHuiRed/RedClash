@@ -114,6 +114,15 @@
       },
       "patterns": {
         "minutes": "{{time}} 分"
+      },
+      "processUsage": {
+        "title": "程式流量用量",
+        "attributed": "已歸屬",
+        "unknown": "未識別程序",
+        "unattributed": "未歸屬流量",
+        "unattributedHint": "統計從核心啟動開始；短連線、核心本身以及統計前的流量無法歸屬。",
+        "empty": "暫無程式流量資料",
+        "emptyHint": "需要核心開啟行程識別（find-process-mode: always）並重啟核心後才能統計。"
       }
     },
     "clashMode": {

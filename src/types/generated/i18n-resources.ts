@@ -142,6 +142,15 @@ export interface TranslationResources {
           patterns: {
             minutes: string
           }
+          processUsage: {
+            attributed: string
+            empty: string
+            emptyHint: string
+            title: string
+            unattributed: string
+            unattributedHint: string
+            unknown: string
+          }
         }
       }
       page: {

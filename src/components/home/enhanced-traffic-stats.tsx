@@ -14,7 +14,7 @@ import {
   alpha,
   useTheme,
 } from '@mui/material'
-import { ReactNode, memo, useMemo, useRef } from 'react'
+import { ReactNode, memo, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TrafficErrorBoundary } from '@/components/shared/traffic-error-boundary'
@@ -29,6 +29,7 @@ import {
   EnhancedCanvasTrafficGraph,
   type EnhancedCanvasTrafficGraphRef,
 } from './enhanced-canvas-traffic-graph'
+import { ProcessUsageDialog } from './process-usage-dialog'
 
 interface StatCardProps {
   icon: ReactNode
@@ -144,6 +145,9 @@ export const EnhancedTrafficStats = () => {
   const { verge } = useVerge()
   const trafficRef = useRef<EnhancedCanvasTrafficGraphRef>(null)
   const pageVisible = useVisibility()
+  const [processUsageOpen, setProcessUsageOpen] = useState(false)
+  const openProcessUsage = useCallback(() => setProcessUsageOpen(true), [])
+  const closeProcessUsage = useCallback(() => setProcessUsageOpen(false), [])
 
   // 是否显示流量图表
   const trafficGraph = verge?.traffic_graph ?? true
@@ -242,6 +246,7 @@ export const EnhancedTrafficStats = () => {
         value: parsedData.uploadTotal,
         unit: parsedData.uploadTotalUnit,
         color: 'secondary' as const,
+        onClick: openProcessUsage,
       },
       {
         icon: <CloudDownloadRounded fontSize="small" />,
@@ -249,6 +254,7 @@ export const EnhancedTrafficStats = () => {
         value: parsedData.downloadTotal,
         unit: parsedData.downloadTotalUnit,
         color: 'primary' as const,
+        onClick: openProcessUsage,
       },
       {
         icon: <MemoryRounded fontSize="small" />,
@@ -259,7 +265,7 @@ export const EnhancedTrafficStats = () => {
         onClick: undefined,
       },
     ],
-    [t, parsedData],
+    [t, parsedData, openProcessUsage],
   )
 
   return (
@@ -282,6 +288,8 @@ export const EnhancedTrafficStats = () => {
           </Grid>
         ))}
       </Grid>
+
+      <ProcessUsageDialog open={processUsageOpen} onClose={closeProcessUsage} />
     </TrafficErrorBoundary>
   )
 }
