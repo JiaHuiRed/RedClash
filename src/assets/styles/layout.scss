@@ -120,6 +120,13 @@
 }
 
 .android.layout {
+  // Native Android pads the WebView itself and clears these insets. The CSS
+  // fallback also keeps content safe when running in a mobile browser.
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+
   .layout-content {
     min-width: 0;
   }
