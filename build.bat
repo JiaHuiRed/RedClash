@@ -85,7 +85,6 @@ call :restore_service
 echo.
 echo ========================================
 echo   编译完成！
-echo   安装包：src-tauri\target\release\bundle\
 echo   可执行：target\release\red-clash.exe
 echo ========================================
 echo.
