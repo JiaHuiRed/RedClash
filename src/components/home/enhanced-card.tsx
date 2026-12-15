@@ -5,6 +5,7 @@ import React, { forwardRef, ReactNode } from 'react'
 interface EnhancedCardProps {
   title: ReactNode
   icon: ReactNode
+  emphasis?: boolean
   action?: ReactNode
   children: ReactNode
   iconColor?: 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'
@@ -21,6 +22,7 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
       action,
       children,
       iconColor = 'primary',
+      emphasis = false,
       minHeight,
       noContentPadding = false,
     },
@@ -28,6 +30,9 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
   ) => {
     const theme = useTheme()
     const isDark = theme.palette.mode === 'dark'
+    const accent = theme.palette[iconColor].main
+    const canvas = theme.palette.background.default
+    const paper = theme.palette.background.paper
 
     // 统一的标题截断样式
     const titleTruncateStyle = {
@@ -45,20 +50,30 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          borderRadius: 2,
-          backgroundColor: isDark ? '#282a36' : '#ffffff',
+          minWidth: 0,
+          boxSizing: 'border-box',
+          borderRadius: 3,
+          border: '1px solid',
+          borderColor: emphasis
+            ? alpha(accent, isDark ? 0.34 : 0.24)
+            : alpha(theme.palette.text.primary, isDark ? 0.12 : 0.09),
+          backgroundColor: paper,
+          backgroundImage: emphasis
+            ? `radial-gradient(ellipse at 100% 0%, ${alpha(accent, isDark ? 0.24 : 0.17)}, transparent 70%), linear-gradient(120deg, ${alpha(accent, isDark ? 0.09 : 0.05)}, ${alpha(canvas, 0.2)})`
+            : `linear-gradient(145deg, ${alpha(accent, isDark ? 0.08 : 0.045)}, transparent 58%)`,
+          boxShadow: isDark
+            ? 'inset 0 1px 0 rgba(255,255,255,.07)'
+            : 'inset 0 1px 0 rgba(255,255,255,.72), 0 3px 14px rgba(36,46,66,.04)',
         }}
         ref={ref}
       >
         <Box
           sx={{
             px: 2,
-            py: 1,
+            py: 1.25,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: 1,
-            borderColor: 'divider',
           }}
         >
           <Box
@@ -75,7 +90,7 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: 1.5,
+                borderRadius: 2,
                 width: 38,
                 height: 38,
                 mr: 1.5,
@@ -92,10 +107,9 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
                   variant="h6"
                   sx={{
                     ...titleTruncateStyle,
-                    fontWeight: 'medium',
-                    fontSize: 18,
+                    fontWeight: 700,
+                    fontSize: 16,
                   }}
-                  title={title}
                 >
                   {title}
                 </Typography>

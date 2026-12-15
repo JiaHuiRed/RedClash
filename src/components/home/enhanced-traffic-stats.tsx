@@ -1,19 +1,13 @@
 import {
   ArrowDownwardRounded,
   ArrowUpwardRounded,
+  ChevronRightRounded,
   CloudDownloadRounded,
   CloudUploadRounded,
   LinkRounded,
   MemoryRounded,
 } from '@mui/icons-material'
-import {
-  Grid,
-  PaletteColor,
-  Paper,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material'
+import { Box, Grid, Paper, Typography, alpha, useTheme } from '@mui/material'
 import { ReactNode, memo, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -56,38 +50,40 @@ const CompactStatCard = memo(
   ({ icon, title, value, unit, color, onClick }: StatCardProps) => {
     const theme = useTheme()
 
-    // 获取调色板颜色 - 使用useMemo避免重复计算
-    const colorValue = useMemo(() => {
-      const palette = theme.palette
-      if (
-        color in palette &&
-        palette[color as keyof typeof palette] &&
-        'main' in (palette[color as keyof typeof palette] as PaletteColor)
-      ) {
-        return (palette[color as keyof typeof palette] as PaletteColor).main
-      }
-      return palette.primary.main
-    }, [theme.palette, color])
+    const colorValue = theme.palette[color].main
+    const dark = theme.palette.mode === 'dark'
 
     return (
-      <Paper
-        elevation={0}
+      <Box
+        component={onClick ? 'button' : 'div'}
+        type={onClick ? 'button' : undefined}
+        aria-haspopup={onClick ? 'dialog' : undefined}
         sx={{
           display: 'flex',
           alignItems: 'center',
-          borderRadius: 2,
-          bgcolor: alpha(colorValue, 0.05),
-          border: `1px solid ${alpha(colorValue, 0.15)}`,
-          padding: '8px',
-          transition: 'all 0.2s ease-in-out',
+          minWidth: 0,
+          width: '100%',
+          height: '100%',
+          boxSizing: 'border-box',
+          textAlign: 'start',
+          fontFamily: 'inherit',
+          color: 'text.primary',
+          borderRadius: 2.5,
+          bgcolor: alpha(theme.palette.background.paper, dark ? 0.68 : 0.84),
+          border: `1px solid ${alpha(colorValue, dark ? 0.27 : 0.19)}`,
+          p: { xs: 1, sm: 1.25 },
           cursor: onClick ? 'pointer' : 'default',
-          '&:hover': onClick
-            ? {
-                bgcolor: alpha(colorValue, 0.1),
-                border: `1px solid ${alpha(colorValue, 0.3)}`,
-                boxShadow: `0 4px 8px rgba(0,0,0,0.05)`,
-              }
-            : {},
+          ...(onClick && {
+            transition: 'background-color 120ms, border-color 120ms',
+            '&:hover, &:focus-visible': {
+              bgcolor: alpha(colorValue, dark ? 0.16 : 0.09),
+              borderColor: colorValue,
+            },
+            '&:focus-visible': {
+              outline: `2px solid ${colorValue}`,
+              outlineOffset: 2,
+            },
+          }),
         }}
         onClick={onClick}
       >
@@ -100,9 +96,10 @@ const CompactStatCard = memo(
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 32,
-            height: 32,
-            borderRadius: '50%',
+            width: 30,
+            height: 30,
+            flexShrink: 0,
+            borderRadius: 1.5,
             bgcolor: alpha(colorValue, 0.1),
             color: colorValue,
           }}
@@ -112,17 +109,27 @@ const CompactStatCard = memo(
 
         {/* 文本内容 */}
         <Grid component="div" sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="caption" color="text.secondary" noWrap>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            noWrap
+            sx={{ display: 'block' }}
+          >
             {title}
           </Typography>
           <Grid
             component="div"
-            sx={{ display: 'flex', alignItems: 'baseline' }}
+            sx={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap' }}
           >
             <Typography
               variant="body1"
               noWrap
-              sx={{ mr: 0.5, fontWeight: 'bold' }}
+              sx={{
+                mr: 0.5,
+                fontWeight: 750,
+                fontVariantNumeric: 'tabular-nums',
+                lineHeight: 1.2,
+              }}
             >
               {value}
             </Typography>
@@ -131,7 +138,19 @@ const CompactStatCard = memo(
             </Typography>
           </Grid>
         </Grid>
-      </Paper>
+        {onClick && (
+          <ChevronRightRounded
+            aria-hidden
+            sx={{
+              ml: 0.25,
+              fontSize: 17,
+              color: 'text.secondary',
+              flexShrink: 0,
+              display: { xs: 'none', sm: 'block' },
+            }}
+          />
+        )}
+      </Box>
     )
   },
 )
@@ -201,9 +220,10 @@ export const EnhancedTrafficStats = () => {
       <Paper
         elevation={0}
         sx={{
-          height: 130,
+          height: 150,
+          bgcolor: alpha(theme.palette.background.paper, 0.62),
           cursor: 'pointer',
-          border: `1px solid ${alpha(theme.palette.divider, 0.2)}`,
+          border: `1px solid ${alpha(theme.palette.text.primary, 0.1)}`,
           borderRadius: 2,
           overflow: 'hidden',
         }}
@@ -214,7 +234,12 @@ export const EnhancedTrafficStats = () => {
         </div>
       </Paper>
     )
-  }, [trafficGraph, pageVisible, theme.palette.divider])
+  }, [
+    trafficGraph,
+    pageVisible,
+    theme.palette.background.paper,
+    theme.palette.text.primary,
+  ])
 
   // 使用useMemo计算统计卡片配置
   const statCards = useMemo(
@@ -274,16 +299,17 @@ export const EnhancedTrafficStats = () => {
         console.error('[EnhancedTrafficStats] 组件错误:', error, errorInfo)
       }}
     >
-      <Grid container spacing={1} columns={{ xs: 8, sm: 8, md: 12 }}>
-        {trafficGraph && (
-          <Grid size={12}>
-            {/* 流量图表区域 */}
-            {trafficGraphComponent}
-          </Grid>
+      <Grid container spacing={1} columns={12}>
+        {trafficGraphComponent && (
+          <Grid size={12}>{trafficGraphComponent}</Grid>
         )}
         {/* 统计卡片区域 */}
         {statCards.map((card) => (
-          <Grid key={card.title} size={4}>
+          <Grid
+            key={card.title}
+            size={{ xs: 6, sm: 4, lg: 2 }}
+            sx={{ minWidth: 0 }}
+          >
             <CompactStatCard {...(card as StatCardProps)} />
           </Grid>
         ))}

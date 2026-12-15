@@ -278,7 +278,11 @@ const HomePage = () => {
       if (!effectiveHomeCards[cardKey]) return null
 
       return (
-        <Grid size={isAndroid ? 6 : size} key={cardKey}>
+        <Grid
+          size={isAndroid ? 12 : { xs: 12, md: size }}
+          key={cardKey}
+          sx={{ minWidth: 0 }}
+        >
           {component}
         </Grid>
       )
@@ -288,13 +292,13 @@ const HomePage = () => {
 
   const criticalCards = useMemo(
     () => [
+      renderCard('proxy', <CurrentProxyCard />),
+      renderCard('network', <NetworkSettingsCard />),
+      renderCard('mode', <ClashModeEnhancedCard />),
       renderCard(
         'profile',
         <HomeProfileCard current={current} onProfileUpdated={mutateProfiles} />,
       ),
-      renderCard('proxy', <CurrentProxyCard />),
-      renderCard('network', <NetworkSettingsCard />),
-      renderCard('mode', <ClashModeEnhancedCard />),
     ],
     [current, mutateProfiles, renderCard],
   )
@@ -330,7 +334,8 @@ const HomePage = () => {
         <EnhancedCard
           title={t('home.page.cards.trafficStats')}
           icon={<SpeedOutlined />}
-          iconColor="secondary"
+          iconColor="primary"
+          emphasis
         >
           <EnhancedTrafficStats />
         </EnhancedCard>,
@@ -395,11 +400,7 @@ const HomePage = () => {
         </Box>
       }
     >
-      <Grid
-        container
-        spacing={1.5}
-        columns={isAndroid ? 6 : { xs: 6, sm: 6, md: 12 }}
-      >
+      <Grid container spacing={{ xs: 1.5, sm: 2 }} columns={12}>
         {criticalCards}
 
         {nonCriticalCards}

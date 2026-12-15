@@ -11,7 +11,7 @@ import {
   alpha,
   useTheme,
 } from '@mui/material'
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useProcessUsage } from '@/hooks/use-process-usage'
@@ -209,10 +209,29 @@ const ProcessUsageContent = () => {
 
 export const ProcessUsageDialog = ({ open, onClose }: Props) => {
   const { t } = useTranslation()
+  const titleId = useId()
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+      aria-labelledby={titleId}
+      slotProps={{
+        paper: {
+          sx: (theme) => ({
+            m: { xs: 1.5, sm: 4 },
+            width: { xs: 'calc(100% - 24px)', sm: 'calc(100% - 64px)' },
+            maxHeight: { xs: 'calc(100% - 24px)', sm: 'calc(100% - 64px)' },
+            borderRadius: 3,
+            border: `1px solid ${alpha(theme.palette.primary.main, 0.24)}`,
+            backgroundImage: `radial-gradient(ellipse at top right, ${alpha(theme.palette.primary.main, 0.12)}, transparent 72%)`,
+          }),
+        },
+      }}
+    >
+      <DialogTitle id={titleId}>
         {t('home.components.traffic.processUsage.title')}
       </DialogTitle>
       {open && <ProcessUsageContent />}

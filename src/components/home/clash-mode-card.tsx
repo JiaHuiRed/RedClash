@@ -13,6 +13,8 @@ import {
   Stack,
   Tooltip,
   Typography,
+  alpha,
+  useTheme,
 } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useMemo, useState } from 'react'
@@ -52,6 +54,7 @@ const MODE_META: Record<
 
 export const ClashModeCard = () => {
   const { t } = useTranslation()
+  const theme = useTheme()
   const { clashConfig, isClashConfigFetching } = useClashConfigData()
   const { isCoreDataPending } = useCoreDataStatus()
   const { refreshClashConfig, refreshAll } = useAppRefreshers()
@@ -112,41 +115,37 @@ export const ClashModeCard = () => {
     }
   })
 
-  // 按钮样式
   const buttonStyles = (mode: ClashMode) => ({
     cursor: 'pointer',
-    px: 2,
-    py: 1.2,
+    flex: '1 1 0',
+    minWidth: 0,
+    px: { xs: 0.5, sm: 1 },
+    py: 1,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 1,
-    bgcolor: mode === currentModeKey ? 'primary.main' : 'background.paper',
+    gap: { xs: 0.5, sm: 0.75 },
+    border: '1px solid',
+    borderColor:
+      mode === currentModeKey
+        ? alpha(theme.palette.primary.main, 0.45)
+        : 'transparent',
+    font: 'inherit',
+    bgcolor: mode === currentModeKey ? 'primary.main' : 'transparent',
     color: mode === currentModeKey ? 'primary.contrastText' : 'text.primary',
     borderRadius: 1.5,
-    transition: 'all 0.2s ease-in-out',
-    position: 'relative',
-    overflow: 'visible',
+    '& svg': { flexShrink: 0 },
     '&:hover': {
-      transform: 'translateY(-1px)',
-      boxShadow: 1,
+      bgcolor:
+        mode === currentModeKey
+          ? 'primary.main'
+          : alpha(theme.palette.primary.main, 0.1),
     },
-    '&:active': {
-      transform: 'translateY(1px)',
+    '&:focus-visible': {
+      outline: '2px solid',
+      outlineColor: 'primary.main',
+      outlineOffset: 2,
     },
-    '&::after':
-      mode === currentModeKey
-        ? {
-            content: '""',
-            position: 'absolute',
-            bottom: -16,
-            left: '50%',
-            width: 2,
-            height: 16,
-            bgcolor: 'primary.main',
-            transform: 'translateX(-50%)',
-          }
-        : {},
   })
 
   return (
@@ -156,23 +155,29 @@ export const ClashModeCard = () => {
         direction="row"
         spacing={1}
         sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          py: 1,
-          position: 'relative',
-          zIndex: 2,
+          mx: 'auto',
+          width: '100%',
+          boxSizing: 'border-box',
+          maxWidth: 440,
+          p: 0.5,
+          borderRadius: 2,
+          bgcolor: alpha(theme.palette.primary.main, 0.06),
         }}
       >
         {modeList.map((mode) => (
           <Paper
             key={mode}
-            elevation={mode === currentModeKey ? 2 : 0}
+            component="button"
+            type="button"
+            elevation={0}
+            aria-pressed={mode === currentModeKey}
             onClick={() => onChangeMode(mode)}
             sx={buttonStyles(mode)}
           >
             {modeIcons[mode]}
             <Typography
               variant="body2"
+              noWrap
               sx={{
                 textTransform: 'capitalize',
                 fontWeight: mode === currentModeKey ? 600 : 400,
