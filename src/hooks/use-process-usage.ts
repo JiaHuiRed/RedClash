@@ -5,11 +5,10 @@ import { processUsageStore } from '@/services/process-usage'
 import { useConnectionData } from './use-connection-data'
 
 /**
- * Subscribes to the connection snapshot stream and attributes traffic deltas
- * to the owning process. Safe to call from several components: `ingest` is
- * idempotent per snapshot.
+ * Keep attribution running without subscribing to the sorted presentation
+ * snapshot. Only the open process usage dialog needs that snapshot.
  */
-export const useProcessUsage = () => {
+export const useTrackProcessUsage = () => {
   const {
     response: { data },
   } = useConnectionData()
@@ -17,10 +16,11 @@ export const useProcessUsage = () => {
   useEffect(() => {
     if (data) processUsageStore.ingest(data)
   }, [data])
+}
 
-  return useSyncExternalStore(
+export const useProcessUsage = () =>
+  useSyncExternalStore(
     processUsageStore.subscribe,
     processUsageStore.getSnapshot,
     processUsageStore.getSnapshot,
   )
-}
